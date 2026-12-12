@@ -7,7 +7,7 @@ from 'assets/data/stages.pys' import CHARACTERS, STAGES
 l = locals()
 for (k, v of dict.items({
     SONG_NAME: str,
-    FPS: (int, float),
+    FPS: int,
     KEYS_BINDING: dict,
     SHOW_INFO: bool,
     MOBILE: bool,
@@ -25,7 +25,7 @@ for (k, v of dict.items({
         l[k] = bool(l[k])
     elif (!isinstance(l[k], v))
         throw TypeError('{} must be {}'.format(
-            k, 
+            k,
             v instanceof tuple ?
             ' or '.join(map(func(cls) => cls.__name__, v)) :
             v.__name__
@@ -266,13 +266,6 @@ func fixOffsets(sprite, animation) {
     ))
 }
 
-timeFormat = '{}:{:02d}.{:03d}'.format
-func getFormatTime(milliseconds) => timeFormat(
-    milliseconds // 60000,
-    milliseconds % 60000 // 1000,
-    milliseconds % 1000
-)
-
 class SoundManager {
 
     constructor() {
@@ -509,7 +502,7 @@ class Character {
         if (self.data.hasOwnNote && changeNote && direction -> NOTES_INDEX) {
             note = self.notes[NOTES_INDEX[direction]]
             note.frames = self.data.noteFrames[direction + (success ? 'Confirm' : 'Press')]
-            note.loop = false  # success
+            note.loop = false
         }
     }
 
@@ -598,7 +591,7 @@ class Game {
         os.environ['SDL_RENDER_SCALE_QUALITY'] = ANTI_ALIASING ? '1' : '0'
         try
             pygame.mixer.init()
-        except {
+        catch {
             print('WARNING: Audio mixer could not be initialized.', file=sys.stderr)
             os.environ['SDL_AUDIODRIVER'] = 'dummy'
         }
@@ -640,7 +633,7 @@ class Game {
         if (self.metadata.script is not none) {
             scriptPath = modPath / self.metadata.script
             with (open(scriptPath, 'r', encoding=sys.encoding) as file)
-                buffer = _pyscript.buffer.PysFileBuffer(file, str(scriptPath.resolve()))
+                buffer = _pyscript.buffer.PysFileBuffer(file, scriptPath.resolve())
             exec(buffer, self.scriptGlobals)
         }
 
@@ -668,10 +661,7 @@ class Game {
         }
 
         if (BOT_PLAY)
-            self.botLabel = {
-                surface=loadImage('assets/images/ui/botPlay.png'),
-                direction=1
-            }
+            self.botSurface = loadImage('assets/images/ui/botPlay.png')
 
         self.informationFont = pygame.font.Font('assets/fonts/Fira Code/light.ttf', 17)
         self.scoreFont = (
@@ -1393,11 +1383,8 @@ class Game {
         pauseSurface = self.pauseFrames.pause
         pixelScaleFunction = pygame.transform.scale
         if (BOT_PLAY) {
-            botLabel = self.botLabel
-            botPlaySurface = botLabel.surface
-            getBotPlaySurfaceAlpha = botPlaySurface.get_alpha
-            setBotPlaySurfaceAlpha = botPlaySurface.set_alpha
-            botSurfacePosition = botPlaySurface.get_rect(centerx=screenRect.centerx, y=65)
+            botSurface = self.botSurface
+            botSurfacePosition = botSurface.get_rect(centerx=screenRect.centerx, y=65)
         }
         visibleButtonNote = false
         if (MOBILE) {
@@ -1433,6 +1420,7 @@ class Game {
             'Combo: {combo:,} - Max: {maxCombo:,} - Breaks: {comboBreaks:,}\n'
             'Sick: {sick:,} | Good: {good:,}\nBad: {bad:,} | Shit: {shit:,}\nMisses: {miss:,}'
         )).format
+        timeFormat = '{}:{:02d}'.format
         scoreInfo = self.scoreInfo
         background = self.background
         opponent = self.opponent
@@ -1497,54 +1485,61 @@ class Game {
             currentTimeSecond = currentTime / 1000
 
             for (event of getEvent()) {
-                eventType = event.type
+                switch (event.type) {
+                    case QUIT:
+                        functionEvents.onClose()
+                        self.running = false
+                        break
 
-                if (eventType == QUIT) {
-                    functionEvents.onClose()
-                    self.running = false
-                }
-
-                elif (eventType == WINDOWFOCUSLOST) {
-                    if (soundManager.isPaused)
-                        self.unpauseGained = false
-                    else {
-                        soundManager.pause()
-                        self.unpauseGained = true
-                    }
-                }
-
-                elif (eventType == WINDOWFOCUSGAINED) {
-                    if (self.unpauseGained)
-                        soundManager.unpause()
-                }
-
-                elif (eventType == KEYDOWN) {
-                    if (event.key -> KEYS_BINDING) {
-                        key = KEYS_BINDING[event.key]
-                        if (key == 'pause')
-                            soundManager.togglePause()
-                        elif (key == 'fullscreen')
-                            pygame.display.toggle_fullscreen()
-                        elif (key == 'screenshot') {
-                            fileName = '{} - {}.png'.format(songName, currentTime)
-                            pygame.image.save(mainScreen, fileName)
-                            print('Screenshot "{}" saved.'.format(fileName))
+                    case WINDOWFOCUSLOST:
+                        if (soundManager.isPaused)
+                            self.unpauseGained = false
+                        else {
+                            soundManager.pause()
+                            self.unpauseGained = true
                         }
-                        else
-                            self.playerPress(key, currentTime)
-                    }
-                }
+                        break
 
-                elif (eventType == KEYUP) {
-                    if (event.key -> KEYS_BINDING)
-                        self.playerRelease(KEYS_BINDING[event.key], currentTime)
-                }
+                    case WINDOWFOCUSGAINED:
+                        if (self.unpauseGained)
+                            soundManager.unpause()
+                        break
 
-                elif (MOBILE) {
-                    if (eventType == FINGERDOWN)
-                        self.handleMobileTouch(event, self.playerPress, currentTime)
-                    elif (eventType == FINGERUP)
-                        self.handleMobileTouch(event, self.playerRelease, currentTime)
+                    case KEYDOWN:
+                        if (event.key -> KEYS_BINDING) {
+                            key = KEYS_BINDING[event.key]
+                            if (key == 'pause')
+                                soundManager.togglePause()
+                            elif (key == 'fullscreen')
+                                pygame.display.toggle_fullscreen()
+                            elif (key == 'screenshot') {
+                                try {
+                                    os.makedirs('screenshot', exist_ok=true)
+                                    fileName = 'screenshot/{} - {}.png'.format(songName, currentTime)
+                                    pygame.image.save(mainScreen, fileName)
+                                }
+                                catch
+                                    print('Unable to save screenshot.', file=sys.stderr)
+                                else
+                                    print('Screenshot "{}" saved.'.format(fileName))
+                            }
+                            else
+                                self.playerPress(key, currentTime)
+                        }
+                        break
+
+                    case KEYUP:
+                        if (event.key -> KEYS_BINDING)
+                            self.playerRelease(KEYS_BINDING[event.key], currentTime)
+                        break
+
+                    default:
+                        if (MOBILE) {
+                            if (event.type == FINGERDOWN)
+                                self.handleMobileTouch(event, self.playerPress, currentTime)
+                            elif (event.type == FINGERUP)
+                                self.handleMobileTouch(event, self.playerRelease, currentTime)
+                        }
                 }
             }
 
@@ -1726,9 +1721,10 @@ class Game {
 
                             for (i of range(
                                 max((visibleStart - startY) // pieceHeight, 0),
+                                (visibleEnd - startY) // pieceHeight +
                                 # hides the HoldEnd section when the end of the HoldPiece extends beyond the bottom of
                                 # the screen while maintaining consistency in note length
-                                (visibleEnd - startY) // pieceHeight + (endY > screenHeight ? 1 : -1)
+                                (endY > screenHeight ? 1 : -1)
                             )) {
                                 noteLengthY = startY + pieceHeight * i
                                 if (!(note.pressing && noteLengthY < y))
@@ -1776,7 +1772,7 @@ class Game {
             scoreSurface = renderWithLine(
                 self.scoreFont.render,
                 self.scoreFormat(
-                    time=getFormatTime(currentTime),
+                    time=timeFormat(currentTime // 60000, currentTime % 60000 // 1000),
                     score=scoreInfo.score,
                     accuracy=scoreInfo.accuracy, rating=scoreInfo.rating,
                     combo=scoreInfo.combo, maxCombo=scoreInfo.maxCombo, comboBreaks=scoreInfo.comboBreaks,
@@ -1833,17 +1829,9 @@ class Game {
                     subtitle.surface = none
             }
 
-            if (BOT_PLAY) {
-                alpha = getBotPlaySurfaceAlpha() + 350 * deltaTimeSecond * botLabel.direction
-                if (!(0 <= alpha <= 255)) {
-                    alpha = clamp(alpha, 0, 255)
-                    botLabel.direction *= -1
-                }
-                setBotPlaySurfaceAlpha(alpha)
-
+            if (BOT_PLAY)
                 # bot play
-                blitMainScreen(botPlaySurface, botSurfacePosition)
-            }
+                blitMainScreen(botSurface, botSurfacePosition)
 
             # pause
             blitMainScreen(soundManager.isPaused ? playSurface : pauseSurface, pauseRect)

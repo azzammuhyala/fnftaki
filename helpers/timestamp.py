@@ -27,7 +27,7 @@ import pygame
 # CONFIG
 # ==========================
 
-PATH = r"assets\songs\prayer"
+PATH = r"assets\songs\hallow"
 
 SONG = PATH + "/music.ogg"
 CHART = PATH + "/chart.csv"

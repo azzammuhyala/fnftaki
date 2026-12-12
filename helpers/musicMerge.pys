@@ -1,8 +1,8 @@
 # install: `pip install moviepy`
 import moviepy
 
-inst = moviepy.AudioFileClip('assets/songs/markov/Inst.ogg')
-voices = moviepy.AudioFileClip('assets/songs/markov/Voices.ogg')
+inst = moviepy.AudioFileClip('import/Inst.ogg')
+voices = moviepy.AudioFileClip('import/Voices.ogg')
 
 moviepy.CompositeAudioClip([
     inst.with_start(0),

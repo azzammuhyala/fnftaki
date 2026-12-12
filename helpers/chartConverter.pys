@@ -1,8 +1,8 @@
 import json
 import re
 
-CHART_PATH = r'eii\unknown-suffering-hard.json'
-RESULT_PATH = r'assets\songs\unknown suffering\chart.csv'
+CHART_PATH = r'import\hallow-hard.json'
+RESULT_PATH = r'assets\songs\hallow\chart.csv'
 EGINE = 'Psych'
 DIFFICULTY = 'hard'
 OFFSET = 0

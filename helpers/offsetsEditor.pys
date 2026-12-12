@@ -172,18 +172,12 @@ bgcolor = (255, 255, 255)
 spriteSpeed = 41
 position = [0, 0]
 state = 'idle'
-offsets = {
-    'idle': (0, 0),
-    'left': (-5, 2),
-    'right': (19, 8),
-    'up': (7, -2),
-    'down': (7, 5)
-}
+offsets = {}
 
 sprite = Sprite(
-    r'assets\images\characters\limuladyAngry.xml',
+    r'assets\images\characters\takiOld.xml',
     scale=1,
-    flipX=true,
+    flipX=false,
     flipY=false,
     antiAliasing=true,
     isAnimation=true

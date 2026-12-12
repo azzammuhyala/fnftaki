@@ -1,23 +1,23 @@
 # FNF Mod - Only with Taki's song (and all the covers)!!
 
 <div align="center">
-    <img src="previews/Crucify - 3134.webp" alt="Preview1" height="300">
+    <img src="previews/Crucify - 2146.webp" alt="Preview1" height="300">
     <br>
-    <img src="previews/Crucify - 28601.webp" alt="Preview2" height="300">
+    <img src="previews/Crucify - 21546.webp" alt="Preview2" height="300">
     <br>
-    <img src="previews/Unknown Suffering - 3208.webp" alt="Preview2" height="300">
+    <img src="previews/Hallow - 1312.webp" alt="Preview3" height="300">
     <br>
-    <img src="previews/Unknown Suffering - 22309.webp" alt="Preview2" height="300">
+    <img src="previews/Hallow - 38133.webp" alt="Preview4" height="300">
 </div>
 
 I just made **Taki** ~~VS Demon Fever~~ **FNF** using PyScript and PyGame library. This game is quite simple, with only
-16 songs and is ready to play without a main menu. If your device is quite low-end, i'm sure you won't even be able to
+17 songs and is ready to play without a main menu. If your device is quite low-end, i'm sure you won't even be able to
 reach 24 FPS (XD). PyScript runs on top of Python also still using Tree Walk Interpreter too, which is quite slow and
 heavy for that.
 
 ## Requirements
 - Python (above `3.10.0`)
-- PyScript `pip install pyscript-programming-language` (above `1.15.3`)
+- PyScript `pip install pyscript-programming-language` (above `1.15.5`)
 - PyGame `pip install pygame` (above `2.2.0`) or `pip install pygame-ce` (above `2.1.4`)
 
 Install all libraries with this command:
@@ -41,7 +41,7 @@ the Python code below. `GAME_PATH` is the game's folder, which contains the `mai
 required by the game.
 ```py
 # Game path:
-GAME_PATH = r'/storage/emulated/0/Download/taki-v2.5.0/fnftaki'
+GAME_PATH = r'/storage/emulated/0/Download/taki-v2.6.0/fnftaki'
 
 import os
 

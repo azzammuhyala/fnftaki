@@ -1,5 +1,5 @@
 import pygame
 
-bg = pygame.image.load(r'eii\Destruido.png')
+bg = pygame.image.load(r'import\hallowCastle.png')
 bg = pygame.transform.smoothscale(bg, (1280, 720))
-pygame.image.save(bg, 'assets/images/overlays/destruido1.png')
+pygame.image.save(bg, 'assets/images/backgrounds/hallowCastle.png')

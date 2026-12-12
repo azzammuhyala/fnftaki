@@ -10,7 +10,7 @@ from tqdm import tqdm
 from io import BytesIO
 
 PARENT_NAME = 'fnftaki'
-OUTPUT_NAME = 'taki-v2.5.0.zip'
+OUTPUT_NAME = 'taki-v2.6.0.zip'
 TARGET_SOURCES = (
     'assets', 'helpers', 'previews',
     'changelog.md', 'main.pys', 'options.pys', 'README.md', 'requirements.txt'

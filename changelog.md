@@ -1,7 +1,8 @@
 # Change Logs
-- Added some events to the song `Prayer`.
-- Added a new song `Unknown Suffering` (with Limulady).
-- Compression of the entire `music.ogg` song file.
-- Automates the use of two or more sprite surfaces in memory.
+- Added a new song `Hallow` (NEW).
+- Minimum PyScript version has been updated to `1.15.5`.
+- Song time format has been changed to `M:SS`.
+- `(BOT PLAY)` text has been switched to a static display for better performance.
+- Built-in screenshots are saved in the `screenshot` folder.
 - Fixed some bugs.
 - Etc.
